@@ -44,7 +44,6 @@ library so you only tag episodes you actually own — not a drop-in plugin.
    python3 sonarr_holiday_finder.py \
        --sonarr-url http://YOUR-SONARR:8989 \
        --sonarr-api-key YOUR_SONARR_API_KEY \
-       --no-keyword-scan --no-date-window \
        --curated-csv christmas_wikipedia.csv \
        --output christmas_from_wikipedia.csv
    ```
