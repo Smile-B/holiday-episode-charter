@@ -24,6 +24,10 @@ Each CSV has four columns: `show, season, episode, episode_title`.
 straight from Wikipedia's own "List of ___ television specials/episodes"
 pages (via the API, as raw wikitext). Re-run it anytime to refresh.
 
+`sonarr_holiday_finder.py` and `jellyfin_tag_episodes.py` are the two scripts
+that turn one of these CSVs into actual tags on your own Jellyfin server (see
+below).
+
 ## This is NOT a Jellyfin plugin / import file
 
 Jellyfin and Plex have no native way to import a CSV of tags. This repo is a
@@ -33,21 +37,38 @@ library so you only tag episodes you actually own — not a drop-in plugin.
 ## How to actually use this
 
 1. Grab the raw CSV for the holiday you want, e.g.:
-   `https://raw.githubusercontent.com/<you>/holiday-episode-charter/main/christmas_wikipedia.csv`
-2. Cross-check it against your own Sonarr/Jellyfin library (a script for this
-   is included — see `sonarr_holiday_finder.py`) to find out which of these
-   episodes you actually have downloaded.
-3. Review the output and delete any false positives.
-4. Tag the confirmed episodes in Jellyfin directly (`jellyfin_tag_episodes.py`).
+   `https://raw.githubusercontent.com/Smile-B/holiday-episode-charter/main/christmas_wikipedia.csv`
+2. Cross-check it against your own Sonarr library to find out which of these
+   episodes you actually have downloaded:
+   ```
+   python3 sonarr_holiday_finder.py \
+       --sonarr-url http://YOUR-SONARR:8989 \
+       --sonarr-api-key YOUR_SONARR_API_KEY \
+       --no-keyword-scan --no-date-window \
+       --curated-csv christmas_wikipedia.csv \
+       --output christmas_from_wikipedia.csv
+   ```
+3. Review `christmas_from_wikipedia.csv` and delete any rows that look wrong
+   before tagging anything — curated-match is only as good as Wikipedia's
+   own data (see "Data quality notes" below).
+4. Tag the confirmed episodes directly in Jellyfin:
+   ```
+   python3 jellyfin_tag_episodes.py \
+       --jellyfin-url http://YOUR-JELLYFIN:8096 \
+       --jellyfin-api-key YOUR_JELLYFIN_API_KEY \
+       --csv christmas_from_wikipedia.csv \
+       --tag Christmas
+   ```
 5. In Jellyfin's Smartlists plugin, create a rule-based list: Media Type =
-   Episode, rule `Tags contains "Christmas"` (etc.) for each holiday.
+   Episode, rule `Tags contains "Christmas"` (repeat per holiday).
 
 ## Data quality notes
 
 Season/episode numbers come straight from Wikipedia's own wikitext and are
-occasionally sparse or inconsistent, since formatting varies by editor. Treat
-this as a strong starting point, not infallible ground truth — always
-cross-check against your own library before tagging blindly.
+occasionally sparse or inconsistent, since formatting varies by editor and by
+page. Treat this as a strong starting point, not infallible ground truth —
+always review the cross-checked output against your own library before
+tagging anything.
 
 ## Attribution / license
 
@@ -59,5 +80,5 @@ Episode list content is derived from Wikipedia (CC BY-SA 4.0):
 - [List of Easter television episodes](https://en.wikipedia.org/wiki/List_of_Easter_television_episodes)
 - [List of Valentine's Day television specials](https://en.wikipedia.org/wiki/List_of_Valentine%27s_Day_television_specials)
 
-Code in this repo (scraper and tagging scripts) is MIT licensed — do
-whatever you want with it.
+Code in this repository (the scraper and tagging scripts) is MIT licensed —
+see `LICENSE`.
